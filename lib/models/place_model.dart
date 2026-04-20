@@ -14,8 +14,8 @@ class PlaceModel {
   final String accessibilityLevel;
   final double lat;
   final double lng;
-  final DateTime? createdAt;
-  final String? createdBy;
+  final String source;
+  final String createdAt;
 
   PlaceModel({
     required this.id,
@@ -31,14 +31,13 @@ class PlaceModel {
     required this.accessibilityLevel,
     required this.lat,
     required this.lng,
-    this.createdAt,
-    this.createdBy,
+    required this.source,
+    required this.createdAt,
   });
 
-  factory PlaceModel.fromFirestore(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
-    final data = doc.data()!;
+  // Firestore dan o'qish
+  factory PlaceModel.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
     return PlaceModel(
       id: doc.id,
       name: data['name'] ?? '',
@@ -51,17 +50,36 @@ class PlaceModel {
       hasParking: data['hasParking'] ?? false,
       independentEntry: data['independentEntry'] ?? false,
       accessibilityLevel: data['accessibilityLevel'] ?? 'Mos emas',
-      lat: (data['lat'] ?? 0).toDouble(),
-      lng: (data['lng'] ?? 0).toDouble(),
-      createdAt: data['createdAt'] != null
-          ? (data['createdAt'] as Timestamp).toDate()
-          : null,
-      createdBy: data['createdBy'],
+      lat: (data['lat'] ?? 0.0).toDouble(),
+      lng: (data['lng'] ?? 0.0).toDouble(),
+      source: data['source'] ?? 'firebase',
+      createdAt: data['createdAt'] ?? '',
+    );
+  }
+
+  factory PlaceModel.fromMap(Map<String, dynamic> map) {
+    return PlaceModel(
+      id: map['id'] ?? '',
+      name: map['name'] ?? '',
+      category: map['category'] ?? '',
+      address: map['address'] ?? '',
+      description: map['description'] ?? '',
+      hasRamp: map['hasRamp'] ?? false,
+      hasLift: map['hasLift'] ?? false,
+      hasAccessibleToilet: map['hasAccessibleToilet'] ?? false,
+      hasParking: map['hasParking'] ?? false,
+      independentEntry: map['independentEntry'] ?? false,
+      accessibilityLevel: map['accessibilityLevel'] ?? 'Mos emas',
+      lat: (map['lat'] ?? 0.0).toDouble(),
+      lng: (map['lng'] ?? 0.0).toDouble(),
+      source: map['source'] ?? 'local',
+      createdAt: map['createdAt'] ?? '',
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
+      'id': id,
       'name': name,
       'category': category,
       'address': address,
@@ -74,8 +92,44 @@ class PlaceModel {
       'accessibilityLevel': accessibilityLevel,
       'lat': lat,
       'lng': lng,
-      'createdAt': FieldValue.serverTimestamp(),
-      'createdBy': createdBy,
+      'source': source,
+      'createdAt': createdAt,
     };
+  }
+
+  PlaceModel copyWith({
+    String? id,
+    String? name,
+    String? category,
+    String? address,
+    String? description,
+    bool? hasRamp,
+    bool? hasLift,
+    bool? hasAccessibleToilet,
+    bool? hasParking,
+    bool? independentEntry,
+    String? accessibilityLevel,
+    double? lat,
+    double? lng,
+    String? source,
+    String? createdAt,
+  }) {
+    return PlaceModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      address: address ?? this.address,
+      description: description ?? this.description,
+      hasRamp: hasRamp ?? this.hasRamp,
+      hasLift: hasLift ?? this.hasLift,
+      hasAccessibleToilet: hasAccessibleToilet ?? this.hasAccessibleToilet,
+      hasParking: hasParking ?? this.hasParking,
+      independentEntry: independentEntry ?? this.independentEntry,
+      accessibilityLevel: accessibilityLevel ?? this.accessibilityLevel,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      source: source ?? this.source,
+      createdAt: createdAt ?? this.createdAt,
+    );
   }
 }

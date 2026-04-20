@@ -16,13 +16,11 @@ class FirebaseService {
   }
 
   Stream<List<PlaceModel>> getPlacesStream() {
-    return _placesRef.orderBy('createdAt', descending: true).snapshots().map(
-      (snapshot) {
-        return snapshot.docs
-            .map((doc) => PlaceModel.fromFirestore(doc))
-            .toList();
-      },
-    );
+    return _placesRef.orderBy('createdAt', descending: true).snapshots().map((
+      snapshot,
+    ) {
+      return snapshot.docs.map((doc) => PlaceModel.fromFirestore(doc)).toList();
+    });
   }
 
   Future<void> addPlace({
@@ -48,6 +46,8 @@ class FirebaseService {
       independentEntry: independentEntry,
     );
 
+    final now = DateTime.now().toIso8601String(); // ← createdAt uchun
+
     final place = PlaceModel(
       id: '',
       name: name,
@@ -62,7 +62,8 @@ class FirebaseService {
       accessibilityLevel: accessibilityLevel,
       lat: lat,
       lng: lng,
-      createdBy: user?.uid,
+      source: user?.uid ?? 'anonymous', // ← kim qo'shgani
+      createdAt: now, // ← sana String formatda
     );
 
     await _placesRef.add(place.toMap());
