@@ -13,16 +13,18 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final FirebaseService _firebaseService = FirebaseService();
+  late final Stream<List<PlaceModel>> _placesStream;
 
   String searchText = '';
   String selectedFilter = 'Barchasi';
 
-  final List<String> filters = [
-    'Barchasi',
-    'Mos',
-    'Qisman mos',
-    'Mos emas',
-  ];
+  final List<String> filters = ['Barchasi', 'Mos', 'Qisman mos', 'Mos emas'];
+
+  @override
+  void initState() {
+    super.initState();
+    _placesStream = _firebaseService.getPlacesStream();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,16 +37,14 @@ class _HomeScreenState extends State<HomeScreen> {
         centerTitle: true,
       ),
       body: StreamBuilder<List<PlaceModel>>(
-        stream: _firebaseService.getPlacesStream(),
+        stream: _placesStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text('Xato: ${snapshot.error}'),
-            );
+            return Center(child: Text('Xato: ${snapshot.error}'));
           }
 
           final places = snapshot.data ?? [];
@@ -52,7 +52,9 @@ class _HomeScreenState extends State<HomeScreen> {
           final filteredPlaces = places.where((place) {
             final matchesSearch =
                 place.name.toLowerCase().contains(searchText.toLowerCase()) ||
-                place.category.toLowerCase().contains(searchText.toLowerCase()) ||
+                place.category.toLowerCase().contains(
+                  searchText.toLowerCase(),
+                ) ||
                 place.address.toLowerCase().contains(searchText.toLowerCase());
 
             final matchesFilter = selectedFilter == 'Barchasi'
@@ -62,12 +64,15 @@ class _HomeScreenState extends State<HomeScreen> {
             return matchesSearch && matchesFilter;
           }).toList();
 
-          final mosCount =
-              places.where((e) => e.accessibilityLevel == 'Mos').length;
-          final qismanCount =
-              places.where((e) => e.accessibilityLevel == 'Qisman mos').length;
-          final emasCount =
-              places.where((e) => e.accessibilityLevel == 'Mos emas').length;
+          final mosCount = places
+              .where((e) => e.accessibilityLevel == 'Mos')
+              .length;
+          final qismanCount = places
+              .where((e) => e.accessibilityLevel == 'Qisman mos')
+              .length;
+          final emasCount = places
+              .where((e) => e.accessibilityLevel == 'Mos emas')
+              .length;
 
           return Column(
             children: [
@@ -94,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Termiz shahri va tumanlardagi aravachaga mos obyektlar ro‘yxati',
+                      'Termiz shahri va tumanlardagi aravachaga mos obyektlar ro\'yxati',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 14,
@@ -128,7 +133,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: _statCard('Mos', mosCount.toString(), Colors.green),
+                      child: _statCard(
+                        'Mos',
+                        mosCount.toString(),
+                        Colors.green,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -140,7 +149,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _statCard('Mos emas', emasCount.toString(), Colors.red),
+                      child: _statCard(
+                        'Mos emas',
+                        emasCount.toString(),
+                        Colors.red,
+                      ),
                     ),
                   ],
                 ),
@@ -184,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: filteredPlaces.isEmpty
                     ? const Center(
                         child: Text(
-                          'Hozircha obyekt yo‘q',
+                          'Hozircha obyekt yo\'q',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -196,7 +209,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         itemCount: filteredPlaces.length,
                         itemBuilder: (context, index) {
                           final place = filteredPlaces[index];
-
                           return PlaceCard(
                             place: place,
                             onTap: () {
@@ -238,10 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 4),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
       ),

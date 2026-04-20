@@ -40,4 +40,17 @@ class LocalPlaceService {
     final encoded = updated.map((e) => jsonEncode(e.toMap())).toList();
     await prefs.setStringList(_key, encoded);
   }
+
+  // lib/services/local_place_service.dart
+
+  Future<void> removePlace(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<String> stored = prefs.getStringList('saved_places') ?? [];
+
+    final updated = stored
+        .where((item) => PlaceModel.fromJson(jsonDecode(item)).id != id)
+        .toList();
+
+    await prefs.setStringList('saved_places', updated);
+  }
 }

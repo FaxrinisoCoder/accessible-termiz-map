@@ -35,7 +35,6 @@ class PlaceModel {
     required this.createdAt,
   });
 
-  // Firestore dan o'qish
   factory PlaceModel.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return PlaceModel(
@@ -77,6 +76,10 @@ class PlaceModel {
     );
   }
 
+  // fromMap uchun alias
+  factory PlaceModel.fromJson(Map<String, dynamic> json) =>
+      PlaceModel.fromMap(json);
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -96,6 +99,9 @@ class PlaceModel {
       'createdAt': createdAt,
     };
   }
+
+  // toMap uchun alias
+  Map<String, dynamic> toJson() => toMap();
 
   PlaceModel copyWith({
     String? id,
